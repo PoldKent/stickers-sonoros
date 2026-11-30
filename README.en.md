@@ -8,7 +8,7 @@
 
 [![Checks](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml) [![Production](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml)
 
-**Current version: 2026.11.28.58.** A new start screen explains in four steps how the sticker is made and how it reaches your WhatsApp, and each step uses shorter text. The previous release .57 passed [browser checks](https://github.com/PoldKent/stickers-sonoros/actions/runs/46068204141) and [Pages deployment](https://github.com/PoldKent/stickers-sonoros/actions/runs/46068203068); Render was checked at `/health`. Check [current CI runs](https://github.com/PoldKent/stickers-sonoros/actions) for .58. Real sound delivery and physical iOS/Android validation are separate from automated tests.
+**Current version: 2026.11.30.59.** Stickers keep the shape of the video on a transparent background, with no bars or frames. Before sending, the preview shows transparency as a grey checkerboard. The previous release .58 passed browser checks, Pages deployment and Render diagnostics. Check [current CI runs](https://github.com/PoldKent/stickers-sonoros/actions) for .59. Real sound delivery and physical iOS/Android validation are separate from automated tests.
 
 ## Create a sticker in four steps
 

@@ -187,7 +187,7 @@ try {
       else if(path==='/v2/status'){assert(paired);assert.equal(request.headers().authorization,sessionToken);body={phase:'ready'}}
       else if(path==='/v2/send'){posts++;assert.equal(request.headers().authorization,sessionToken);assert.deepEqual(request.postDataBuffer(),packageBytes);body={phase:'ready',remaining:5-posts,relayed:true,deliveryConfirmed:false}}
       else throw Error('Unexpected endpoint');
-      return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({version:'2026.11.28.58',...body})});
+      return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({version:'2026.11.30.59',...body})});
     });
     const privatePanel=mobileBridge.locator('.self-bridge');
     assert.equal(await privatePanel.locator('input[type=password]').count(),0);
@@ -522,7 +522,7 @@ try {
   const qualityTemp=mkdtempSync(join(tmpdir(),'sticker-quality-'));
   try {
     const file=join(qualityTemp,'moving.webm');
-    execFileSync('ffmpeg',['-v','error','-f','lavfi','-i','testsrc2=s=384x384:r=12:d=2','-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=2','-c:v','libvpx','-c:a','libopus','-shortest',file]);
+    execFileSync('ffmpeg',['-v','error','-f','lavfi','-i','testsrc2=s=384x216:r=12:d=2','-f','lavfi','-i','sine=frequency=440:sample_rate=48000:duration=2','-c:v','libvpx','-c:a','libopus','-shortest',file]);
     await qualityPage.goto('http://127.0.0.1:8000');
     await qualityPage.locator('#visual').setInputFiles(file);
     await qualityPage.waitForFunction(()=>!document.querySelector('#export').disabled);
@@ -536,6 +536,16 @@ try {
       return {side:image.naturalWidth,size:(await (await fetch(image.src)).blob()).size};
     });
     assert(result.side>=64&&result.size<=1000000);
+    // A wide animated source keeps its shape: transparent above and below, no bars.
+    const animatedAlpha=await qualityPage.evaluate(async()=>{
+      const img=document.querySelector('#sticker-image');await img.decode();
+      const c=document.createElement('canvas');c.width=c.height=512;
+      const ctx=c.getContext('2d');ctx.drawImage(img,0,0,512,512);
+      const bytes=new Uint8Array(await (await fetch(img.src)).arrayBuffer());
+      return {top:ctx.getImageData(256,8,1,1).data[3],bottom:ctx.getImageData(256,504,1,1).data[3],middle:ctx.getImageData(256,256,1,1).data[3],flags:bytes[20]};
+    });
+    assert(animatedAlpha.top<10&&animatedAlpha.bottom<10&&animatedAlpha.middle>245,'Animated transparency: '+JSON.stringify(animatedAlpha));
+    assert.equal(animatedAlpha.flags&0x12,0x12,'Animated WebP must declare animation and alpha');
     assert(result.size+await qualityPage.locator('#sticker-audio').evaluate(async a=>(await (await fetch(a.src)).blob()).size)<=1000000);
     assert.match(await qualityPage.locator('#quality-result').textContent(),/Calidad final:/);
     const fps=Number((await qualityPage.locator('#quality-result').textContent()).match(/(\d+) FPS/)[1]);
@@ -618,6 +628,10 @@ try {
     const colorAt=(x,y)=>crop.evaluate(({x,y})=>Array.from(document.querySelector('#canvas').getContext('2d').getImageData(x,y,1,1).data).slice(0,3),{x,y});
     assert.deepEqual(await colorAt(64,256),[255,0,0]);
     assert.deepEqual(await colorAt(448,256),[0,0,255]);
+    // Original shape: no painted bars, the area outside the video stays transparent.
+    const alphaAt=(x,y)=>crop.evaluate(({x,y})=>document.querySelector('#canvas').getContext('2d').getImageData(x,y,1,1).data[3],{x,y});
+    assert.equal(await alphaAt(256,8),0);
+    assert.equal(await alphaAt(256,256),255);
     await crop.locator('#rotate-right').click();
     assert.equal(await crop.locator('#rotation').inputValue(),'90');
     assert.deepEqual(await colorAt(256,64),[255,0,0]);
@@ -650,6 +664,13 @@ try {
       return [64,448].map(y=>Array.from(ctx.getImageData(256,y,1,1).data).slice(0,3));
     });
     assert(colors[0][0]>180&&colors[0][2]<70&&colors[1][2]>180&&colors[1][0]<70);
+    const alpha=await crop.evaluate(async()=>{
+      const img=document.querySelector('#sticker-image');await img.decode();
+      const c=document.createElement('canvas');c.width=c.height=512;
+      const ctx=c.getContext('2d');ctx.drawImage(img,0,0,512,512);
+      return [ctx.getImageData(8,256,1,1).data[3],ctx.getImageData(504,256,1,1).data[3],ctx.getImageData(256,256,1,1).data[3]];
+    });
+    assert(alpha[0]<10&&alpha[1]<10&&alpha[2]>245,'Transparent sides in converted sticker: '+alpha);
     await crop.locator('#language').selectOption('en');
     assert.equal(await crop.locator('#rotate-right').getAttribute('aria-label'),'Rotate 90° right');
     assert.equal(await crop.locator('#center-crop').textContent(),'Center');

@@ -1,6 +1,6 @@
 const byId = id => document.getElementById(id);
 const canvas = byId('canvas');
-const drawing = canvas.getContext('2d', { alpha: false });
+const drawing = canvas.getContext('2d');
 const status = byId('status');
 const modes = [...document.querySelectorAll('[data-mode]')];
 const labels = {
@@ -216,8 +216,7 @@ function paint(media) {
   const g=cropGeometry(media);
   if (!g) return;
   refreshCrop(g);
-  drawing.fillStyle='#14101d';
-  drawing.fillRect(0,0,cropSide,cropSide);
+  drawing.clearRect(0,0,cropSide,cropSide);
   drawing.save();
   try {
     drawing.translate(cropSide/2+Number(byId('pan-x').value),cropSide/2+Number(byId('pan-y').value));

@@ -118,7 +118,8 @@
     if(mode && typeof mode==='object'){
       const angle=Number(mode.rotation)||0, quarter=angle===90||angle===270;
       const scale=Math[mode.fit==='cover'?'max':'min'](side/(quarter?vh:vw),side/(quarter?vw:vh))*(Number(mode.zoom)||100)/100;
-      ctx.fillStyle='#14101d';ctx.fillRect(0,0,side,side);ctx.save();
+      // Transparent background: the sticker keeps the source shape without bars.
+      ctx.save();
       ctx.translate(side/2+(Number(mode.x)||0)*side/512,side/2+(Number(mode.y)||0)*side/512);
       ctx.rotate(angle*Math.PI/180);ctx.drawImage(v,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);ctx.restore();return;
     }

@@ -8,7 +8,7 @@
 
 [![Pruebas](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml) [![Producción](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml)
 
-**Versión actual: 2026.11.28.58.** Nueva pantalla de inicio que explica en cuatro pasos cómo se crea y cómo llega el sticker a tu WhatsApp, y textos más cortos en cada paso. La versión anterior .57 superó las [pruebas de navegador](https://github.com/PoldKent/stickers-sonoros/actions/runs/46068204141) y la [publicación en Pages](https://github.com/PoldKent/stickers-sonoros/actions/runs/46068203068); Render se comprobó en `/health`. Consulta las [ejecuciones actuales](https://github.com/PoldKent/stickers-sonoros/actions) para .58. La recepción real del sonido y las pruebas en dispositivos físicos iOS/Android son independientes de las pruebas automatizadas.
+**Versión actual: 2026.11.30.59.** Los stickers conservan la forma del video con fondo transparente, sin barras ni marcos. Antes de enviar, la vista previa muestra la transparencia con un cuadriculado gris. La versión anterior .58 superó las pruebas de navegador, la publicación en Pages y el diagnóstico de Render. Consulta las [ejecuciones actuales](https://github.com/PoldKent/stickers-sonoros/actions) para .59. La recepción real del sonido y las pruebas en dispositivos físicos iOS/Android son independientes de las pruebas automatizadas.
 
 ## Crea tu sticker en cuatro pasos
 

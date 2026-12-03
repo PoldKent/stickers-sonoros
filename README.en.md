@@ -8,7 +8,7 @@
 
 [![Checks](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml) [![Production](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml)
 
-**Current version: 2026.11.30.59.** Stickers keep the shape of the video on a transparent background, with no bars or frames. Before sending, the preview shows transparency as a grey checkerboard. The previous release .58 passed browser checks, Pages deployment and Render diagnostics. Check [current CI runs](https://github.com/PoldKent/stickers-sonoros/actions) for .59. Real sound delivery and physical iOS/Android validation are separate from automated tests.
+**Current version: 2026.12.02.60.** Fixes sending to WhatsApp: WhatsApp rejected the Baileys release candidate used by the send service (error 405 before any code was issued); it now uses the stable 7.0.0 release. The page also explains the real reason when a connection ends. Check [current CI runs](https://github.com/PoldKent/stickers-sonoros/actions) for .60. Real sound delivery and physical iOS/Android validation are separate from automated tests.
 
 ## Create a sticker in four steps
 

@@ -9,18 +9,24 @@ import {sendSoundSticker,installSoundStickerCodec} from 'wa-sound-sticker';
 import pino from 'pino';
 import {preparePackage} from './package-adapter.mjs';
 import {ORIGIN,phoneNumber,trialPackage,readPackage,newBudget,claim,checkDecodedAudio,MAX_SENDS,SESSION_MS} from './web-policy.mjs';
-import {CAPACITY,PAIR_MS,tokenKey,ownJid,limiter,sessionStore} from './public-policy.mjs';
-const VERSION='2026.11.30.59',siteKey=process.env.TURNSTILE_SITE_KEY,secret=process.env.TURNSTILE_SECRET_KEY;
+import {CAPACITY,PAIR_MS,tokenKey,ownJid,limiter,sessionStore,outcome} from './public-policy.mjs';
+const VERSION='2026.12.02.60',siteKey=process.env.TURNSTILE_SITE_KEY,secret=process.env.TURNSTILE_SECRET_KEY;
 const enabled=process.env.PUBLIC_BRIDGE_ENABLED==='true'&&Boolean(siteKey&&secret);
 const logger=pino({level:'silent'}),store=sessionStore(),take=limiter();
 let pending=0;
+// Recently ended sessions keep only their outcome (no phone, no credentials) so the page can explain why.
+const ended=new Map(),ENDED_MS=120000;
 const snapshot=s=>({version:VERSION,phase:s.phase,remaining:Math.max(0,MAX_SENDS-s.budget.attempts),pairingCode:s.phase==='pairing'&&Date.now()<s.codeUntil?s.code:undefined});
 function reply(res,n,data){res.writeHead(n,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'});res.end(JSON.stringify(data))}
 async function close(s,phase='closed'){
- if(s.closed)return;s.closed=true;s.phase=phase;s.code='';clearTimeout(s.timer);
+ if(s.closed)return;const before=s.phase;s.closed=true;s.phase=phase;s.code='';clearTimeout(s.timer);
  try{if(s.auth?.state?.creds?.account&&s.sock){let t;try{await Promise.race([s.sock.logout(),new Promise(resolve=>{t=setTimeout(resolve,3000)})])}finally{clearTimeout(t)}}}catch{}
  try{s.sock?.end(undefined)}catch{}
  await s.saving.catch(()=>{});if(s.folder)await rm(s.folder,{recursive:true,force:true}).catch(()=>{});
+ const reason=outcome(before,phase),now=Date.now();
+ for(const [k,v] of ended)if(v.until<now)ended.delete(k);
+ if(s.token)ended.set(s.token,{error:reason,until:now+ENDED_MS});
+ console.log(JSON.stringify({event:'session_end',from:before,to:phase,reason,disconnect:s.lastStatus??null}));
  s.phone='';s.recipient='';s.auth=null;s.sock=null;store.remove(s.token,s);s.token='';
 }
 installSoundStickerCodec(proto);
@@ -43,7 +49,7 @@ async function connect(s){
     clearTimeout(s.timer);s.timer=setTimeout(()=>void close(s,s.phase==='sending'?'uncertain':'closed'),SESSION_MS);
    }
    if(u.connection==='close'){
-    const n=u.lastDisconnect?.error?.output?.statusCode;
+    const n=u.lastDisconnect?.error?.output?.statusCode;s.lastStatus=n??null;
     if(n===DisconnectReason.restartRequired&&s.restarts++<2&&['connecting','pairing'].includes(s.phase)){s.code='';s.phase='connecting';await s.saving;await connect(s)}
     else await close(s,s.phase==='sending'?'uncertain':'failed');
    }
@@ -99,7 +105,7 @@ const server=createServer({requestTimeout:20000,headersTimeout:10000},async(req,
    await start(s);return reply(res,200,snapshot(s));
   }catch{return reply(res,400,{error:'invalid'})}finally{pending--}
  }
- const s=store.get(token);if(!s||s.closed)return reply(res,410,{error:'expired'});
+ const s=store.get(token);if(!s||s.closed){const e=ended.get(token);return reply(res,410,{error:e&&e.until>Date.now()?e.error:'expired'})}
  if(req.method==='GET'&&req.url==='/v2/status')return reply(res,200,snapshot(s));
  if(req.method==='POST'&&req.url==='/v2/stop'){
   if(['sending','validating'].includes(s.phase))return reply(res,409,{error:'busy',...snapshot(s)});
@@ -125,5 +131,5 @@ const server=createServer({requestTimeout:20000,headersTimeout:10000},async(req,
  }
  return reply(res,404,{error:'route'});
 });
-server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log(enabled?'Self-send bridge .54 enabled; no pairing started.':'Self-send bridge .54 disabled pending anti-abuse configuration.'));
+server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log(enabled?`Self-send bridge ${VERSION} enabled; no pairing started.`:`Self-send bridge ${VERSION} disabled pending anti-abuse configuration.`));
 process.once('SIGTERM',()=>void Promise.all(store.values().map(s=>close(s))).finally(()=>server.close()));

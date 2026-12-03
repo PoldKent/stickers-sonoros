@@ -20,3 +20,10 @@ export function sessionStore(){const map=new Map();return {
  remove(t,v){const k=tokenKey(t);if(k&&map.get(k)===v)map.delete(k)},
  values:()=>[...map.values()],size:()=>map.size
 }}
+// Why a session ended, as shown to the page: failure before a code exists means WhatsApp was unreachable.
+export function outcome(before,phase){
+ if(phase==='uncertain')return 'uncertain';
+ if(phase==='failed')return before==='connecting'?'unavailable':'failed';
+ if(phase==='closed'&&['connecting','pairing'].includes(before))return 'code-expired';
+ return 'expired';
+}

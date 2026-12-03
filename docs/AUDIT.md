@@ -1,4 +1,4 @@
-# Auditoría / Audit — 2026.11.30.59
+# Auditoría / Audit — 2026.12.02.60
 
 Historial de auditorías por versión; la entrada más reciente está al final. / Per-version audit history; latest entry at the end.
 
@@ -192,3 +192,9 @@ Changes: first-visit welcome screen with four illustrated steps, Comenzar button
 ### 2026.11.30.59 — Transparent stickers that keep the source shape
 
 Request: stickers do not need to look square; keep the shape of the video with a transparent background instead of bars or frames. WhatsApp still requires a 512 × 512 canvas, so the content keeps its aspect ratio and the remaining area is transparent. Cause of the bars: the converter and the preview filled the whole canvas with #14101d before drawing, and the preview context was created with alpha disabled. Removed both fills, enabled alpha on the preview canvas and kept the existing ALPH chunks and VP8X alpha flag in still and animated WebP. Framing options renamed to "Original shape (transparent background)" (default) and "Fill the square (crops edges)"; editing help explains the grey checkerboard used to show transparency in the preview and final sticker. The bridge forwards the WebP unchanged. Browser tests check transparent pixels in the preview, in a rotated still sticker and in an animated 16:9 sticker, plus the animation and alpha flags. Real WhatsApp rendering on phones remains to be confirmed.
+
+### 2026.12.02.60 — Send outage: WhatsApp rejects Baileys 7.0.0-rc14
+
+Report: "La sesión caducó" after choosing Connect, with no 8-character code ever shown. Bridge .59 was live and in sync with Pages; app logs only showed four cold starts that day and nothing about session outcomes. A probe run from GitHub Actions (temporary diagnostic branch, three attempts per version, no phone number or pairing request) opened a fresh linking socket: 7.0.0-rc14 (July 2026, the bridge's pinned version) was closed by WhatsApp with 405 "Connection Failure" every time; 7.0.0 (stable, 1 Dec 2026) reached the linking (QR) event every time. Every new session therefore failed before a pairing code existed, and the page showed the generic expired message because the server removed the failed session before the next status poll.
+
+Changes: bridge pinned to @whiskeysockets/baileys 7.0.0 (wa-sound-sticker peer range >=7.0.0-rc1; codec install and API surface checked, service boots). Ended sessions now keep only their outcome for two minutes (no phone or credentials) so the page shows the real reason: WhatsApp unavailable (failure before a code), connection failed after the code, code expired (two-minute pairing window), uncertain send, or a generic ended session. Each session end is logged as one JSON line with from/to phase, reason and WhatsApp disconnect status, without phone numbers or tokens. Startup log shows the real version. Unit test covers the outcome mapping. The bridge must be redeployed manually on Render (auto-deploy is off). Real pairing and delivery must be confirmed on a phone after deploy.

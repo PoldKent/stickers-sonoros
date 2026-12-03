@@ -8,7 +8,7 @@
 
 [![Pruebas](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml) [![Producción](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml)
 
-**Versión actual: 2026.11.30.59.** Los stickers conservan la forma del video con fondo transparente, sin barras ni marcos. Antes de enviar, la vista previa muestra la transparencia con un cuadriculado gris. La versión anterior .58 superó las pruebas de navegador, la publicación en Pages y el diagnóstico de Render. Consulta las [ejecuciones actuales](https://github.com/PoldKent/stickers-sonoros/actions) para .59. La recepción real del sonido y las pruebas en dispositivos físicos iOS/Android son independientes de las pruebas automatizadas.
+**Versión actual: 2026.12.02.60.** Corrige el envío a WhatsApp: WhatsApp rechazaba la versión de prueba de Baileys que usaba el servicio de envío (error 405 antes de entregar el código) y ahora usa la versión estable 7.0.0. La web también explica el motivo real cuando una conexión termina. Consulta las [ejecuciones actuales](https://github.com/PoldKent/stickers-sonoros/actions) para .60. La recepción real del sonido y las pruebas en dispositivos físicos iOS/Android son independientes de las pruebas automatizadas.
 
 ## Crea tu sticker en cuatro pasos
 

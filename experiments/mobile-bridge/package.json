@@ -11,7 +11,7 @@
     "start": "node web-service.mjs"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "@whiskeysockets/baileys": "7.0.0",
     "wa-sound-sticker": "git+https://github.com/alkhrzmy/wa-sound-sticker.git#5ffe38bad5434e94a62b3a5ddc26580c8a8844ff",
     "pino": "10.4.0"
   }

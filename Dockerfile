@@ -1,4 +1,4 @@
-FROM denoland/deno:bin-2.9.9 AS deno
+FROM denoland/deno:bin-2.9.8 AS deno
 FROM node:22-bookworm-slim AS js
 FROM python:3.12-slim-bookworm AS service
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg util-linux libstdc++6 ca-certificates && rm -rf /var/lib/apt/lists/*

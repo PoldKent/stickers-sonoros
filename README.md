@@ -8,7 +8,7 @@
 
 [![Pruebas](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml) [![Producción](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml)
 
-**Versión actual: 2026.12.02.60.** Corrige el envío a WhatsApp: WhatsApp rechazaba la versión de prueba de Baileys que usaba el servicio de envío (error 405 antes de entregar el código) y ahora usa la versión estable 7.0.0. La web también explica el motivo real cuando una conexión termina. Consulta las [ejecuciones actuales](https://github.com/PoldKent/stickers-sonoros/actions) para .60. La recepción real del sonido y las pruebas en dispositivos físicos iOS/Android son independientes de las pruebas automatizadas.
+**Versión actual: 2026.12.08.61.** Mantenimiento: Baileys 7.0.2 en el servicio de envío, 4 minutos para escribir el código de vinculación, herramientas de GitHub Actions v7, Deno 2.9.9, pytubefix 11.4.0 y yt-dlp reciente en el importador. Consulta las [ejecuciones actuales](https://github.com/PoldKent/stickers-sonoros/actions) para .61. La recepción real del sonido y las pruebas en dispositivos físicos iOS/Android son independientes de las pruebas automatizadas.
 
 ## Crea tu sticker en cuatro pasos
 

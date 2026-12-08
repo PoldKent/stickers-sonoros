@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {phoneNumber} from './web-policy.mjs';
-export const CAPACITY=2,PAIR_MS=120000,WINDOW_MS=600000;
+export const CAPACITY=2,PAIR_MS=240000,WINDOW_MS=600000;
 const digest=t=>createHash('sha256').update(t).digest('hex');
 export const tokenKey=t=>typeof t==='string'&&/^[a-f0-9]{64}$/.test(t)?digest(t):null;
 export function ownJid(id,phone){

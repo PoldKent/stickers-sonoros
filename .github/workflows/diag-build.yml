@@ -1,0 +1,32 @@
+name: Diagnóstico temporal de imágenes .61
+on:
+  push:
+    branches: [diag-build-61]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Construir imagen del importador (como Render)
+        run: docker build --target production -t importer . 2>&1 | tail -25
+      - name: Arrancar importador y leer /health
+        run: |
+          docker run -d --name imp -p 8080:8080 -e PORT=8080 importer
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8080/health && break; sleep 2; done; echo
+      - name: Construir imagen del bridge (como Render)
+        run: docker build -f experiments/mobile-bridge/Dockerfile.web -t bridge experiments/mobile-bridge 2>&1 | tail -15
+      - name: Arrancar bridge y leer /health
+        run: |
+          docker run -d --name br -p 8081:8080 bridge
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8081/health && break; sleep 2; done; echo
+          docker logs br | tail -3
+      - name: Baileys del bridge conecta con WhatsApp
+        run: |
+          d=/tmp/wa; mkdir -p $d; cp experiments/mobile-bridge/package.json $d/; (cd $d && npm install --silent --omit=dev --no-audit --no-fund)
+          for i in 1 2 3; do echo "intento $i: $(timeout 40 node tests/wa-probe.mjs $d)"; done

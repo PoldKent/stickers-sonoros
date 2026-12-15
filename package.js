@@ -40,5 +40,9 @@ async function validatePackage(file) {
   if(i!==w.length||!side||!meta||meta['sound-sha256']!==digest||info?.soundSha256!==digest||info.lado!==side||info.isAnimated!==animated||!Number.isSafeInteger(info.segundosAudio)||info.segundosAudio<1||animated&&frames<1||!animated&&frames>0||frames>1&&(!durationMs||frames*1000/durationMs<9-.01))fail('invalid');
   return {file,webp:new Blob([w],{type:'image/webp'}),ogg:new Blob([a],{type:'audio/ogg; codecs=opus'}),side,animated,frames:Math.max(1,frames),durationMs,seconds:info.segundosAudio,digest,meta,info};
 }
-window.SonoroPackage=Object.freeze({validate:validatePackage});
+// WhatsApp (sound stickers launched Dec 2026) plays only the first 5 s of sound on
+// animated stickers and 10 s on single-image stickers; longer sound is still sent.
+function whatsappSeconds(animated){return animated?5:10}
+function whatsappNote(seconds,animated){const limit=whatsappSeconds(animated);return seconds>limit+.005?'En WhatsApp solo se oirán los primeros '+limit+' s del sonido.':''}
+window.SonoroPackage=Object.freeze({validate:validatePackage,whatsappSeconds,whatsappNote});
 })();

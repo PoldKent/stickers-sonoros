@@ -972,7 +972,8 @@ function selectionInfo() {
   if (!visual || !audio) { info.textContent = 'Selecciona un archivo con audio. Animaciones: mínimo 9 FPS; máximo 1 MB.'; return; }
   try {
     const t = mode === 'video' ? trimmed('v') : trimmed('a');
-    info.textContent = 'Duración: ' + t.duration.toFixed(2) + ' s.';
+    const note = window.SonoroPackage.whatsappNote(t.duration, visual.kind !== 'image');
+    info.textContent = 'Duración: ' + t.duration.toFixed(2) + ' s.' + (note ? ' ' + note : '');
 
 
     if (visual.kind !== 'image' && mode !== 'video') trimmed('v');
@@ -1059,7 +1060,8 @@ async function prepareSticker() {
     byId('attribution-result').textContent=info.packName+' · '+info.publisher;
     byId('quality-result').textContent = 'Calidad final: ' + info.lado + ' × ' + info.lado + ' px · ' + (info.fps ? info.fps + ' FPS' : 'Imagen fija');
     byId('quality-result').hidden = false;
-    byId('size-result').textContent = 'Peso total: '+((files.webp.size+files.ogg.size)/1000000).toFixed(2)+' MB';
+    const playNote = window.SonoroPackage.whatsappNote(info.duracionAudio, (info.cuadros || 1) > 1);
+    byId('size-result').textContent = 'Peso total: '+((files.webp.size+files.ogg.size)/1000000).toFixed(2)+' MB'+(playNote ? '. ' + playNote : '');
     byId('native-bridge').hidden = false;
     byId('sticker-files').hidden = false;
     state.textContent = 'Tu sticker está listo para enviar.';

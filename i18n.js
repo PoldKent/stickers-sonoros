@@ -373,6 +373,7 @@
     [/^Este navegador no puede generar WebP \(devolvió ([^)]+)\)\. Usa Chrome o Edge\.$/,"This browser cannot generate WebP (returned $1). Use Chrome or Edge."],
     [/^No se pudo leer el audio\. ¿El archivo tiene sonido\? \((.*)\)$/,"Could not read audio. Does the file contain sound? ($1)"],
     [/^Con (\d+) s el audio no cabe en 1 MB \(límite de WhatsApp\)\. Máximo unos (\d+) minutos\.$/,"At $1 s the audio exceeds 1 MB (WhatsApp limit). Maximum about $2 minutes."],
+    [/En WhatsApp solo se oirán los primeros (\d+) s del sonido\.$/,"WhatsApp only plays the first $1 s of the sound."],
     [/^Calidad final: /,"Final quality: "], [/^Peso total: /,"Total size: "],
     [/Imagen fija/g,"Still image"], [/ KB de audio$/," KB audio"],[/ · Versión /," · Version "], [/^Versión /,"Version "]
   ];

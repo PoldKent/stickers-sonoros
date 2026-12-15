@@ -187,7 +187,7 @@ try {
       else if(path==='/v2/status'){assert(paired);assert.equal(request.headers().authorization,sessionToken);body={phase:'ready'}}
       else if(path==='/v2/send'){posts++;assert.equal(request.headers().authorization,sessionToken);assert.deepEqual(request.postDataBuffer(),packageBytes);body={phase:'ready',remaining:5-posts,relayed:true,deliveryConfirmed:false}}
       else throw Error('Unexpected endpoint');
-      return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({version:'2026.12.08.61',...body})});
+      return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({version:'2026.12.15.62',...body})});
     });
     const privatePanel=mobileBridge.locator('.self-bridge');
     assert.equal(await privatePanel.locator('input[type=password]').count(),0);
@@ -695,6 +695,7 @@ try {
     await durations.locator('#ve').dispatchEvent('change');
     await durations.waitForFunction(()=>!document.querySelector('#export').disabled);
     assert.match(await durations.locator('#selection-info').textContent(),/60\.00 s/);
+    assert.match(await durations.locator('#selection-info').textContent(),/En WhatsApp solo se oirán los primeros 5 s del sonido\./);
     await durations.locator('#ve').fill('60.5');
     await durations.locator('#ve').dispatchEvent('change');
     await durations.waitForFunction(()=>!document.querySelector('#export').disabled);

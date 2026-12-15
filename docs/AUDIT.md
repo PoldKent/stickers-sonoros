@@ -1,4 +1,4 @@
-# Auditoría / Audit — 2026.12.15.62
+# Auditoría / Audit — 2026.12.15.63
 
 Historial de auditorías por versión; la entrada más reciente está al final. / Per-version audit history; latest entry at the end.
 
@@ -210,3 +210,7 @@ Changes: actions/checkout, setup-node and upload-artifact v4 → v7; bridge Bail
 Report (15 Dec): stickers still animate in WhatsApp but the sound stops partway. WhatsApp launched its own sound stickers in early December (Android and iOS); press reports and an APK teardown describe at most 5 s of sound on animated stickers and 10 s on photo stickers, so newer WhatsApp versions stop longer sounds on the receiving phone. Render logs since .61 show no errors and sends complete normally. Every sticker the editor makes is animated (images are one long frame), and sound length had no ceiling.
 
 Decision (owner): keep long sounds, and warn. Changes: shared `whatsappSeconds`/`whatsappNote` in package.js (5 s for multi-frame stickers, 10 s for single-frame ones); the selection info, the result size line and the saved-sticker page now say that WhatsApp will only play the first 5 or 10 s when the sound is longer. No change to media, packages or sending.
+
+### 2026.12.15.63 — Correct the playback limit to 30 s
+
+The owner measured on 15 Dec that WhatsApp cuts a sticker's sound at 30 s, not the 5 s / 10 s reported in the press. The warning now uses one 30-second limit for every sticker. No change to media, packages or sending.

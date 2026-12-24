@@ -8,7 +8,7 @@
 
 [![Pruebas](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml) [![Producción](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml)
 
-**Versión actual: 2026.12.15.63.** Aviso de duración: desde diciembre de 2026 WhatsApp reproduce solo los primeros 30 s del sonido de un sticker. La app sigue permitiendo sonidos largos y avisa cuando el sonido pasa de ese límite. Consulta las [ejecuciones actuales](https://github.com/PoldKent/stickers-sonoros/actions) para .63. La recepción real del sonido y las pruebas en dispositivos físicos iOS/Android son independientes de las pruebas automatizadas.
+**Versión actual: 2026.12.24.64.** Mantenimiento: Baileys 7.3.0 en el servicio de envío, yt-dlp reciente en el importador y motivos de cierre correctos en los registros. WhatsApp reproduce hasta 30 s de sonido por sticker. Consulta las [ejecuciones actuales](https://github.com/PoldKent/stickers-sonoros/actions). La recepción real del sonido y las pruebas en dispositivos físicos iOS/Android son independientes de las pruebas automatizadas.
 
 ## Crea tu sticker en cuatro pasos
 

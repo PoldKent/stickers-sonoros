@@ -21,7 +21,10 @@ export function sessionStore(){const map=new Map();return {
  values:()=>[...map.values()],size:()=>map.size
 }}
 // Why a session ended, as shown to the page: failure before a code exists means WhatsApp was unreachable.
-export function outcome(before,phase){
+// A known cause (the person stopped it, the send limit was reached, the service shut down) is not a failure.
+export const CAUSES=['user-stop','send-limit','shutdown'];
+export function outcome(before,phase,cause){
+ if(CAUSES.includes(cause))return cause;
  if(phase==='uncertain')return 'uncertain';
  if(phase==='failed')return before==='connecting'?'unavailable':'failed';
  if(phase==='closed'&&['connecting','pairing'].includes(before))return 'code-expired';

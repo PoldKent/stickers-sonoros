@@ -8,7 +8,7 @@
 
 [![Checks](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/smoke.yml) [![Production](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml/badge.svg)](https://github.com/PoldKent/stickers-sonoros/actions/workflows/render-diagnostic.yml)
 
-**Current version: 2026.12.15.63.** Length notice: since December 2026 WhatsApp plays only the first 30 s of a sticker's sound. The app still allows long sounds and warns when the sound is longer than that. Check [current CI runs](https://github.com/PoldKent/stickers-sonoros/actions) for .63. Real sound delivery and physical iOS/Android validation are separate from automated tests.
+**Current version: 2026.12.24.64.** Maintenance: Baileys 7.3.0 in the send service, a fresh yt-dlp in the importer and correct end reasons in the logs. WhatsApp plays up to 30 s of sound per sticker. Check [current CI runs](https://github.com/PoldKent/stickers-sonoros/actions). Real sound delivery and physical iOS/Android validation are separate from automated tests.
 
 ## Create a sticker in four steps
 

@@ -1,4 +1,4 @@
-# Auditoría / Audit — 2026.12.15.63
+# Auditoría / Audit — 2026.12.24.64
 
 Historial de auditorías por versión; la entrada más reciente está al final. / Per-version audit history; latest entry at the end.
 
@@ -214,3 +214,9 @@ Decision (owner): keep long sounds, and warn. Changes: shared `whatsappSeconds`/
 ### 2026.12.15.63 — Correct the playback limit to 30 s
 
 The owner measured on 15 Dec that WhatsApp cuts a sticker's sound at 30 s, not the 5 s / 10 s reported in the press. The warning now uses one 30-second limit for every sticker. No change to media, packages or sending.
+
+### 2026.12.24.64 — Baileys 7.3.0, fresh downloader and honest end reasons
+
+A 20 Dec session ended about 64 s after service start but was logged as `code-expired`, although the window is four minutes: any close while pairing got that label. Closes caused by the person (`user-stop`), the send limit (`send-limit`) and service shutdown (`shutdown`) now log their own reason; the page still shows the generic ended message for them. Earlier `code-expired` counts (.61) may include cancellations.
+
+Bridge Baileys 7.0.2 → 7.3.0. That release replaces the protobuf runtime that wa-sound-sticker hooks, so a connection probe alone is not enough: an offline check with a mock socket confirmed the audio survives direct encoding, `encodeWAMessage` and the `deviceSentMessage` wrapper used for the own chat, in both versions. Downloader build refreshed for current yt-dlp. Real delivery on a phone must be confirmed after deploy.

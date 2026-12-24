@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg util-lin
 COPY --from=js /usr/local/bin/node /usr/local/bin/node
 # Deno is the preferred yt-dlp runtime; Node remains available.
 COPY --from=deno /deno /usr/local/bin/deno
-ARG DOWNLOADER_BUILD=2026-12-08
+ARG DOWNLOADER_BUILD=2026-12-24
 RUN echo "Downloader build ${DOWNLOADER_BUILD}" && pip install --no-cache-dir --upgrade --pre "yt-dlp[default]" "pytubefix==11.4.0" && yt-dlp --version && node --version && deno --version && python -m pip check && python -c "from importlib.metadata import version; print('yt-dlp-ejs', version('yt-dlp-ejs'))" && ffmpeg -version
 RUN useradd --create-home --uid 10001 app
 WORKDIR /app

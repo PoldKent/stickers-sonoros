@@ -9,8 +9,8 @@ import {sendSoundSticker,installSoundStickerCodec} from 'wa-sound-sticker';
 import pino from 'pino';
 import {preparePackage} from './package-adapter.mjs';
 import {ORIGIN,phoneNumber,trialPackage,readPackage,newBudget,claim,checkDecodedAudio,MAX_SENDS,SESSION_MS} from './web-policy.mjs';
-import {CAPACITY,PAIR_MS,tokenKey,ownJid,limiter,sessionStore,outcome} from './public-policy.mjs';
-const VERSION='2026.12.15.63',siteKey=process.env.TURNSTILE_SITE_KEY,secret=process.env.TURNSTILE_SECRET_KEY;
+import {CAPACITY,PAIR_MS,tokenKey,ownJid,limiter,sessionStore,outcome,CAUSES} from './public-policy.mjs';
+const VERSION='2026.12.24.64',siteKey=process.env.TURNSTILE_SITE_KEY,secret=process.env.TURNSTILE_SECRET_KEY;
 const enabled=process.env.PUBLIC_BRIDGE_ENABLED==='true'&&Boolean(siteKey&&secret);
 const logger=pino({level:'silent'}),store=sessionStore(),take=limiter();
 let pending=0;
@@ -18,14 +18,14 @@ let pending=0;
 const ended=new Map(),ENDED_MS=120000;
 const snapshot=s=>({version:VERSION,phase:s.phase,remaining:Math.max(0,MAX_SENDS-s.budget.attempts),pairingCode:s.phase==='pairing'&&Date.now()<s.codeUntil?s.code:undefined});
 function reply(res,n,data){res.writeHead(n,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow'});res.end(JSON.stringify(data))}
-async function close(s,phase='closed'){
+async function close(s,phase='closed',cause){
  if(s.closed)return;const before=s.phase;s.closed=true;s.phase=phase;s.code='';clearTimeout(s.timer);
  try{if(s.auth?.state?.creds?.account&&s.sock){let t;try{await Promise.race([s.sock.logout(),new Promise(resolve=>{t=setTimeout(resolve,3000)})])}finally{clearTimeout(t)}}}catch{}
  try{s.sock?.end(undefined)}catch{}
  await s.saving.catch(()=>{});if(s.folder)await rm(s.folder,{recursive:true,force:true}).catch(()=>{});
- const reason=outcome(before,phase),now=Date.now();
+ const reason=outcome(before,phase,cause),now=Date.now();
  for(const [k,v] of ended)if(v.until<now)ended.delete(k);
- if(s.token)ended.set(s.token,{error:reason,until:now+ENDED_MS});
+ if(s.token)ended.set(s.token,{error:CAUSES.includes(reason)?'expired':reason,until:now+ENDED_MS});
  console.log(JSON.stringify({event:'session_end',from:before,to:phase,reason,disconnect:s.lastStatus??null}));
  s.phone='';s.recipient='';s.auth=null;s.sock=null;store.remove(s.token,s);s.token='';
 }
@@ -109,7 +109,7 @@ const server=createServer({requestTimeout:20000,headersTimeout:10000},async(req,
  if(req.method==='GET'&&req.url==='/v2/status')return reply(res,200,snapshot(s));
  if(req.method==='POST'&&req.url==='/v2/stop'){
   if(['sending','validating'].includes(s.phase))return reply(res,409,{error:'busy',...snapshot(s)});
-  await close(s);return reply(res,200,snapshot(s));
+  await close(s,'closed','user-stop');return reply(res,200,snapshot(s));
  }
  if(req.method==='POST'&&req.url==='/v2/send'){
   if(s.phase!=='ready')return reply(res,409,{error:'not-ready',...snapshot(s)});
@@ -125,11 +125,11 @@ const server=createServer({requestTimeout:20000,headersTimeout:10000},async(req,
   try{
    const result=await sendSoundSticker(s.sock,s.recipient,{...p,baileys:await import('@whiskeysockets/baileys'),logger});
    if(s.closed||result.hasAudio!==true)throw Error('uncertain');
-   if(s.budget.attempts>=MAX_SENDS)await close(s);else s.phase='ready';
+   if(s.budget.attempts>=MAX_SENDS)await close(s,'closed','send-limit');else s.phase='ready';
    return reply(res,200,{...snapshot(s),relayed:true,deliveryConfirmed:false});
   }catch{await close(s,'uncertain');return reply(res,502,{error:'uncertain',...snapshot(s)})}
  }
  return reply(res,404,{error:'route'});
 });
 server.listen(Number(process.env.PORT||8080),'0.0.0.0',()=>console.log(enabled?`Self-send bridge ${VERSION} enabled; no pairing started.`:`Self-send bridge ${VERSION} disabled pending anti-abuse configuration.`));
-process.once('SIGTERM',()=>void Promise.all(store.values().map(s=>close(s))).finally(()=>server.close()));
+process.once('SIGTERM',()=>void Promise.all(store.values().map(s=>close(s,'closed','shutdown'))).finally(()=>server.close()));

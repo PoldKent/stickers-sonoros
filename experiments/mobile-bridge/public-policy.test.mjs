@@ -11,4 +11,7 @@ test('ended sessions report a specific reason',()=>{
   assert.equal(outcome('connecting','closed'),'code-expired');
   assert.equal(outcome('ready','closed'),'expired');
   assert.equal(outcome('sending','uncertain'),'uncertain');
+  assert.equal(outcome('pairing','closed','user-stop'),'user-stop');
+  assert.equal(outcome('ready','closed','send-limit'),'send-limit');
+  assert.equal(outcome('pairing','closed','shutdown'),'shutdown');
 });
